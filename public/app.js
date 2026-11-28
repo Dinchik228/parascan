@@ -385,7 +385,9 @@ function resultScreen() {
   const gapsHtml = R.gaps.length ? R.gaps.sort((a, b) => b.diff - a.diff).map((x) => {
     const ok = x.diff === 0 ? "🎯" : x.diff === 1 ? "👌" : "😮";
     return `<div class="item"><div class="ic">${ok}</div><div><b>«${esc(g(x.stmt, pl[x.j].gender, pl[x.i]))}»</b>
-      <p>${N[x.i]} ${verb(x.i, "думал", "думала")}, что ${N[x.j]} ответит «${PREDICT[x.guess - 1].toLowerCase()}», а на самом деле — «${AGREE[x.real - 1].toLowerCase()}».</p></div></div>`;
+      <p>${x.diff === 0
+        ? `${N[x.i]} ${verb(x.i, "угадал", "угадала")}: ${N[x.j]} ${verb(x.j, "ответил", "ответила")} «${AGREE[x.real - 1].toLowerCase()}».`
+        : `${N[x.i]} ${verb(x.i, "думал", "думала")}, что ${N[x.j]} ответит «${AGREE[x.guess - 1].toLowerCase()}», а на самом деле — «${AGREE[x.real - 1].toLowerCase()}».`}</p></div></div>`;
   }).join("") : `<p class="muted">Нет данных.</p>`;
 
   const picks = (i, id, emoji) => {
