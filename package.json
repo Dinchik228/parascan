@@ -5,9 +5,14 @@
   "description": "ПараСкан — психологический тест совместимости пары с лобби на двух телефонах",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
   },
   "engines": {
     "node": ">=18"
+  },
+  "devDependencies": {
+    "wrangler": "^4.169.0"
   }
 }
