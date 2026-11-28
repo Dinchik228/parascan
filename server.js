@@ -59,7 +59,7 @@ function findPlayer(code, token) {
 
 /* ---------- API ---------- */
 const api = {
-  "GET /api/health": () => [200, { ok: true, lobbies: Object.keys(db).length }],
+  "GET /api/health": () => [200, { ok: true }],
 
   "POST /api/lobby": (b) => {
     const name = cleanName(b.name), gender = cleanGender(b.gender);

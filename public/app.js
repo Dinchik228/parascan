@@ -49,7 +49,18 @@ function go(hash) { if (location.hash === hash) route(); else location.hash = ha
 async function loadState(code) {
   const sess = store.session(code);
   if (!sess) return null;
-  const st = await api("GET", `/api/state?code=${encodeURIComponent(code)}&token=${encodeURIComponent(sess.token)}`);
+  let st;
+  try {
+    st = await api("GET", `/api/state?code=${encodeURIComponent(code)}&token=${encodeURIComponent(sess.token)}`);
+  } catch (e) {
+    // Сервер мог перезапуститься и потерять лобби — готовый результат храним на телефоне
+    if (sess.all && sess.players) {
+      S = { code, token: sess.token, slot: sess.slot, players: sess.players, all: sess.all, answers: sess.answers || {}, pos: sess.pos || 0 };
+      return S;
+    }
+    throw e;
+  }
+  if (st.allAnswers) store.saveSession(code, { all: st.allAnswers, players: st.players });
   const local = sess.answers || {};
   S = {
     code, token: sess.token, slot: st.slot, players: st.players, all: st.allAnswers,
@@ -327,7 +338,7 @@ function waitScreen() {
   app.querySelectorAll(".steps li").forEach((li, i) => setTimeout(() => li.classList.add("done"), 500 * (i + 1)));
   startPoll((st) => {
     const el = document.getElementById("players"); if (el) el.innerHTML = playerChip(0) + playerChip(1);
-    if (st.allAnswers) { stopPoll(); go(`#/result/${S.code}`); }
+    if (st.allAnswers) { stopPoll(); store.saveSession(S.code, { all: st.allAnswers, players: st.players }); go(`#/result/${S.code}`); }
   });
 }
 
