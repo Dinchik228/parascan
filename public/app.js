@@ -95,6 +95,7 @@ async function route() {
 function homeScreen() {
   const sessions = Object.entries(store.get().sessions || {});
   render(`${LOGO}
+    <div class="hero"><img src="img/couple.webp" alt="Пара"><div class="hero-bubble">Мы уже прошли 💞<br>Теперь ваша очередь</div></div>
     <h1>Тест пары:<br><span class="grad">узнайте правду</span><br>о ваших отношениях</h1>
     <p class="muted">Каждый проходит тест со своего телефона. Один создаёт лобби, второй вводит код — и алгоритм сопоставит ваши ответы.</p>
     <div class="teasers">
@@ -105,12 +106,17 @@ function homeScreen() {
       <div class="teaser"><b>📉</b>Риск расставания</div>
       <div class="teaser"><b>🛠️</b>Инструкция, как всё исправить</div>
     </div>
+    <div class="card bonus">
+      <div class="tag">🐾 бонус</div>
+      <h3 class="h3">Какие вы животные и какой вы мем с котиками</h3>
+      <div class="strip">${["an_fox", "an_panda", "cat_cuddle", "an_otter", "cat_sideeye", "an_penguin"].map((f) => `<img src="img/${f}.webp" alt="" loading="lazy">`).join("")}</div>
+    </div>
     <button class="btn" onclick="go('#/create')">Создать лобби для пары</button>
     <div style="height:10px"></div>
     <button class="btn ghost" onclick="go('#/join')">У меня есть код</button>
     ${sessions.length ? `<div class="card"><h3 class="h3">Мои тесты</h3>${sessions.reverse().map(([c]) =>
       `<button class="opt" onclick="go('#/lobby/${c}')">Лобби <b>${esc(c)}</b> →</button>`).join("")}</div>` : ""}
-    <p class="disclaimer">≈ 10 минут · ${TOTAL_ITEMS} вопросов в 9 блоках<br>Основано на теории привязанности, исследованиях Джона Готтмана, модели инвестиций Расбулт и «Большой пятёрке».<br>Результат — оценка по ответам, а не психологическая диагностика.</p>`);
+    <p class="disclaimer">≈ 10 минут · ${TOTAL_ITEMS} вопросов в ${BLOCKS.length} блоках<br>Основано на теории привязанности, исследованиях Джона Готтмана, модели инвестиций Расбулт и «Большой пятёрке».<br>Результат — оценка по ответам, а не психологическая диагностика.</p>`);
 }
 
 /* ---------- Создание / вход ---------- */
@@ -177,7 +183,7 @@ async function joinScreen(code) {
 function playerChip(i) {
   const p = S.players[i];
   if (!p) return `<div class="pl empty"><div class="av">?</div><div><b>Ждём партнёра…</b><div class="small muted">Отправь код или ссылку</div></div></div>`;
-  return `<div class="pl"><div class="av" style="background:${colorOf(S.players, i)}">${esc(p.name[0])}</div>
+  return `<div class="pl"><img class="av" src="${avatarImg(p.gender)}" alt="" style="border:3px solid ${colorOf(S.players, i)}">
     <div style="flex:1"><b>${esc(p.name)}${i === S.slot ? " (ты)" : ""}</b>
     <div class="mini"><i style="width:${Math.round(p.progress * 100)}%;background:${colorOf(S.players, i)}"></i></div>
     <div class="small muted">${p.done ? "✅ Готово" : p.progress > 0 ? `Отвечает… ${Math.round(p.progress * 100)}%` : p.gender === "f" ? "Ещё не начала" : "Ещё не начал"}</div></div></div>`;
@@ -352,7 +358,9 @@ function ring(v, size, stroke, col) {
     <div class="val" style="font-size:${size / 4.2}px">${v}%</div></div>`;
 }
 const goodCol = (v, good) => { const x = good ? v : 100 - v; return x >= 65 ? "var(--green)" : x >= 40 ? "#ffad33" : "var(--red)"; };
-const sec = (n, title, sub) => `<div class="sec-head"><span class="num">${n}</span><h2>${title}</h2></div>${sub ? `<p class="muted sub">${sub}</p>` : ""}`;
+let SEC = 0; // номера разделов результата идут по порядку автоматически
+const sec = (_, title, sub) => `<div class="sec-head"><span class="num">${++SEC}</span><h2>${title}</h2></div>${sub ? `<p class="muted sub">${sub}</p>` : ""}`;
+const avatarImg = (gender) => (gender === "f" ? "img/girl.webp" : "img/boy.webp");
 const items = (list) => list.map(([ic, t, d]) => `<div class="item"><div class="ic">${ic}</div><div><b>${esc(t)}</b><p>${esc(d)}</p></div></div>`).join("");
 const bar = (v, col) => `<div class="axis"><i style="width:${Math.round(v * 100)}%;background:${col}"></i></div>`;
 
@@ -365,6 +373,7 @@ function verdict(c) {
 }
 
 function resultScreen() {
+  SEC = 0;
   const R = analyze(S.players, S.all[0], S.all[1]);
   const pl = S.players, N = pl.map((p) => esc(p.name)), C = [0, 1].map((i) => colorOf(pl, i));
   const nm = (i) => `<b style="color:${C[i]}">${N[i]}</b>`;
@@ -399,8 +408,9 @@ function resultScreen() {
     ["Удовлетворённость", "sat"], ["Преданность", "com"], ["Доверие", "tru"], ["Ревность", "jeal"], ["Эмоц. неустойчивость", "neu"], ["Доброжелательность", "agr"]];
 
   render(`${LOGO}
-  <h1>Результат<br><span class="grad">вашей пары</span></h1>
-  <p class="muted">${nm(0)} + ${nm(1)}: вот что показали ваши ответы</p>
+  <div class="hero-res"><img src="img/couple.webp" alt=""><div>
+    <h1>Результат<br><span class="grad">вашей пары</span></h1>
+    <p class="muted">${nm(0)} + ${nm(1)}: вот что показали ваши ответы</p></div></div>
 
   <div class="card">
     ${sec(1, "Ваша совместимость")}
@@ -419,6 +429,19 @@ function resultScreen() {
   <div class="card"><div class="tag green">💪 ваша суперсила</div><h3 class="arch-title display">${R.arch.power[0]}</h3><p>${R.arch.power[1]}</p></div>
   <div class="card"><div class="tag red">⚠️ ваша зона риска</div><h3 class="arch-title display">${R.arch.risk[0]}</h3><p>${R.arch.risk[1]}</p></div>
   <div class="card dark title-badge"><div>Вы получили звание:</div><div class="display">${R.arch.title}</div></div>
+
+  <div class="card">${sec(0, "Какие вы животные", "По образу жизни и характеру из ваших ответов.")}
+    <div class="animals">${R.animals.map((k, i) => `<div class="animal">
+      <img src="${ANIMALS[k].img}" alt="${ANIMALS[k].name}" loading="lazy">
+      <div class="small" style="color:${C[i]};font-weight:800">${N[i]}</div>
+      <div class="display" style="font-size:18px;margin:2px 0 6px">${ANIMALS[k].name}</div>
+      <p class="small">${esc(g(ANIMALS[k].text, pl[i].gender))}</p></div>`).join("")}</div>
+    ${R.animals[0] === R.animals[1] ? `<p class="center"><b>Два одинаковых зверя — вы буквально одной породы 🐾</b></p>` : ""}</div>
+
+  <div class="card">${sec(0, "Какой вы мем с котиками", "Ваш общий вайб в одной картинке.")}
+    <img class="meme" src="${CAT_MEMES[R.catMeme].img}" alt="${CAT_MEMES[R.catMeme].name}" loading="lazy">
+    <h3 class="arch-title display" style="margin-top:14px">${CAT_MEMES[R.catMeme].name}</h3>
+    <p>${CAT_MEMES[R.catMeme].text}</p></div>
 
   <div class="card">${sec(3, "Анатомия вашей пары")}
     <div class="metrics">${R.metrics.map(([l, v, good]) => `<div class="metric">${ring(v, 74, 8, goodCol(v, good))}<div class="lbl">${l}</div></div>`).join("")}</div></div>

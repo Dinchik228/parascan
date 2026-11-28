@@ -181,3 +181,19 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 18px 0 4px; }
 .scales { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 6px 10px; align-items: center; font-weight: 800; font-size: 13px; }
 details { margin-top: 16px; } summary { cursor: pointer; font-weight: 800; }
 .src { padding-left: 18px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+/* ---------- v3: аватары, бонус-блоки ---------- */
+.hero { position: relative; margin: -6px 0 18px; }
+.hero img { width: 100%; max-width: 360px; display: block; margin: 0 auto; border-radius: 32px; box-shadow: 0 24px 50px -22px rgba(107, 76, 255, .55); }
+.hero-bubble { position: absolute; right: 4%; bottom: 14px; background: #fff; border-radius: 18px 18px 4px 18px; padding: 10px 14px; font-weight: 800; font-size: 13px; line-height: 1.35; box-shadow: 0 8px 20px -10px rgba(0,0,0,.35); }
+.hero-res { display: flex; align-items: center; gap: 16px; margin-bottom: 6px; }
+.hero-res img { width: 96px; height: 96px; border-radius: 24px; object-fit: cover; flex: none; box-shadow: 0 10px 24px -12px rgba(107,76,255,.6); }
+img.av { object-fit: cover; background: #f1edff; }
+.bonus .strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 8px; }
+.bonus .strip img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+.animals { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.animal { background: #f7f5ff; border-radius: 20px; padding: 10px; text-align: center; }
+.animal img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 16px; margin-bottom: 8px; }
+.animal p { margin: 0; color: var(--muted); }
+img.meme { width: 100%; border-radius: 20px; display: block; }
+@media (max-width: 380px) { .bonus .strip { grid-template-columns: repeat(3, 1fr); } .hero-res img { width: 76px; height: 76px; } }

@@ -238,7 +238,47 @@ function analyze(players, ans0, ans1) {
     ["До года, если ничего не менять", "Сейчас вы больше раните друг друга, чем поддерживаете. Но вы это увидели — значит, ещё можно всё развернуть."];
 
   return {
-    P, names, players, ans, arch, compat, risk: pct(risk), quarrel: pct(quarrel), cheat: pct(cheat),
+    P, names, players, ans, arch, compat,
+    animals: [animalOf(A, ans0), animalOf(B, ans1)], catMeme: catMemeOf(A, B, ans0, ans1), risk: pct(risk), quarrel: pct(quarrel), cheat: pct(cheat),
     metrics, battles, presser, issues, issuesMild, mainRisk, strengths, gaps, gossip, forecast, acc, libGap, normsSim,
   };
+}
+
+/* =========================================================================
+   БОНУС: животное (на каждого) и котики-мем (на пару).
+   Считаются из бонус-вопросов и уже измеренных шкал (экстраверсия,
+   тревожность, избегание, эмоциональность, конфликты, преданность).
+   Каждый балл нормируется на максимум, чтобы у всех вариантов были равные шансы.
+   ========================================================================= */
+const is = (v, ...opts) => (opts.includes(v) ? 1 : 0);
+
+function animalOf(p, a) {
+  const raw = {
+    panda: [(1 - p.ext) * 1.2 + (1 - p.neu) * 0.8 + is(a.x2, 3) + is(a.f1, 0) * 0.6 + is(a.x3, 0, 2) * 0.3, 3.9],
+    wolf: [p.com * 1.2 + (1 - p.anx) * 0.6 + p.agr * 0.3 + is(a.w2, 0, 1) * 0.6 + p.tru * 0.3, 3.2],
+    fox: [p.ext * 1.2 + is(a.hum, 1) * 0.7 + p.man * 0.5 + is(a.x2, 1) * 0.6 + is(a.f1, 1) * 0.4, 3.4],
+    otter: [p.anx * 0.8 + is(a.f2, 0) * 0.8 + is(a.x3, 0) * 0.6 + p.ext * 0.4 + is(a.hum, 2) * 0.3, 2.5],
+    owl: [is(a.x1, 0) + p.con * 0.6 + (1 - p.ext) * 0.5 + is(a.hum, 3) * 0.6, 2.7],
+    cat: [p.avo * 1.4 + p.alt * 0.4 + is(a.f2, 2) * 0.6 + is(a.x3, 2) * 0.4, 2.8],
+    penguin: [p.com * 0.8 + p.sat * 0.6 + p.tru * 0.5 + is(a.kids, 0) * 0.25 + is(a.goal, 0) * 0.25, 2.4],
+    hedgehog: [p.neu + p.avo * 0.5 + p.crit * 0.5 + (1 - p.agr) * 0.6 + p.stw * 0.3, 3.1],
+  };
+  return Object.entries(raw).map(([k, [s, max]]) => [k, s / max]).sort((x, y) => y[1] - x[1])[0][0];
+}
+
+function catMemeOf(A, B, a0, a1) {
+  const both = (id, ...opts) => is(a0[id], ...opts) + is(a1[id], ...opts); // 0..2
+  const horsM = mean(A.hors, B.hors);
+  const humor = HUMOR_MATCH[a0.hum ?? 2][a1.hum ?? 2];
+  const normIds = BLOCKS.find((b) => b.id === "norm").items.map((i) => i.id);
+  const normsSim = normIds.filter((id) => a0[id] === a1[id]).length / normIds.length;
+  const raw = {
+    loaf: [(1 - mean(A.ext, B.ext)) + both("f1", 0) * 0.4 + both("x3", 0, 2) * 0.3 + both("x2", 3) * 0.3 + (1 - horsM) * 0.4, 3.4],
+    drama: [horsM * 1.2 + mean(A.jeal, B.jeal) * 0.6 + both("x3", 3) * 0.5 + both("x4", 2) * 0.5, 3.8],
+    cuddle: [mean(A.sat, B.sat) * 0.8 + (1 - horsM) * 0.6 + both("x3", 0) * 0.5 + both("x4", 0) * 0.5, 3.4],
+    vibe: [mean(A.ext, B.ext) + both("x3", 4) * 0.5 + both("x2", 1) * 0.4 + both("hum", 0) * 0.2, 3.2],
+    sideeye: [humor * 0.5 + both("hum", 1, 2) * 0.4 + both("x4", 1) * 0.4 + both("x3", 1) * 0.3 + normsSim * 0.4, 3.5],
+    chaos: [(1 - mean(A.con, B.con)) * 0.8 + mean(A.neu, B.neu) * 0.4 + both("x4", 3) * 0.6 + both("x3", 1) * 0.3 + both("x1", 0) * 0.1, 3.2],
+  };
+  return Object.entries(raw).map(([k, [s, max]]) => [k, s / max]).sort((x, y) => y[1] - x[1])[0][0];
 }
